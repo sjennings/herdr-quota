@@ -5,9 +5,9 @@ import {
   summarize, barMode, remainingTone, paceText, formatReset, formatAge,
 } from "./model.js";
 
-// Reads quota-axi only. --no-credential-refresh keeps every read from
+// Reads model-runway only. --no-credential-refresh keeps every read from
 // delegating a credential renewal to the vendor CLI; --max-age lets the
-// background poll reuse quota-axi's last reading instead of re-asking
+// background poll reuse model-runway's last reading instead of re-asking
 // every vendor each time.
 const FETCH_MS = 5 * 60_000;
 const TICK_MS = 60_000;
@@ -15,18 +15,18 @@ const MAX_AGE = "4m";
 const BAR_CHIPS = 6;
 
 // The app's own PATH often lacks version managers (mise, Homebrew-only
-// login shells), so plain exec("quota-axi") fails on machines where the
+// login shells), so plain exec("model-runway") fails on machines where the
 // CLI plainly works in a terminal. Try PATH first, then the usual
 // install prefixes.
 const SPAWN_FAILURE = /could not be started|not found|no such|cannot start|permission denied|ENOENT|EACCES/i;
-const NOT_INSTALLED = "quota-axi is not installed (or not on PATH). Install quota-axi, then reopen this pane.";
+const NOT_INSTALLED = "model-runway is not installed (or not on PATH). Install model-runway, then reopen this pane.";
 
-const QUOTA_AXI_CANDIDATES = () => [
-  "quota-axi",
-  `${home()}/.local/share/mise/shims/quota-axi`,
-  `${home()}/.local/bin/quota-axi`,
-  "/opt/homebrew/bin/quota-axi",
-  "/usr/local/bin/quota-axi",
+const MODEL_RUNWAY_CANDIDATES = () => [
+  "model-runway",
+  `${home()}/.local/share/mise/shims/model-runway`,
+  `${home()}/.local/bin/model-runway`,
+  "/opt/homebrew/bin/model-runway",
+  "/usr/local/bin/model-runway",
 ];
 
 function stderrTail(stderr) {
@@ -62,7 +62,7 @@ export default class Quota extends View {
       // failure to start (a nonzero exit, a timeout) is the final answer.
       let r = null;
       let failure = null;
-      for (const bin of QUOTA_AXI_CANDIDATES()) {
+      for (const bin of MODEL_RUNWAY_CANDIDATES()) {
         try {
           r = await exec(bin, args);
           break;
@@ -82,12 +82,12 @@ export default class Quota extends View {
           this.state = { name: "ready" };
         } else {
           const message = r
-            ? stderrTail(r.stderr) || `quota-axi exited ${r.code}`
+            ? stderrTail(r.stderr) || `model-runway exited ${r.code}`
             : failure ?? NOT_INSTALLED;
           this.state = { name: "error", message };
         }
       } catch (e) {
-        this.state = { name: "error", message: `quota-axi output was not JSON: ${e?.message ?? e}` };
+        this.state = { name: "error", message: `model-runway output was not JSON: ${e?.message ?? e}` };
       }
       this.fetching = false;
       cx.notify();
@@ -194,7 +194,7 @@ export default class Quota extends View {
   }
 
   body(t) {
-    if (this.state.name === "loading") return this.centered(t, "Reading quota-axi…");
+    if (this.state.name === "loading") return this.centered(t, "Reading model-runway…");
     if (this.state.name === "error" && !this.view) return this.centered(t, this.state.message, t.blocked);
     const failed = this.state.name === "error";
     const active = this.view?.active ?? [];
@@ -249,8 +249,8 @@ export default class Quota extends View {
         .child(div().text_size(13).font_semibold().text_color(t.foreground).child("Quota"))
         .child(this.detail("age",
           this.view?.generatedAt != null
-            ? `quota-axi · ${formatAge(this.view.generatedAt, this.now)}`
-            : "quota-axi", t.muted))
+            ? `model-runway · ${formatAge(this.view.generatedAt, this.now)}`
+            : "model-runway", t.muted))
         .child(div().flex_1())
         .child(this.button(t, "refresh", "Refresh", (cx) => this.fetch(cx, { force: true }), { busy: this.fetching })))
       .child(this.body(t));

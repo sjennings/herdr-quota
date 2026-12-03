@@ -1,10 +1,10 @@
 # Quota
 
-Local provider quota windows (quota-axi) in a pane
+Local provider quota windows (model-runway) in a pane
 beside your agent instead of a terminal dump. Every provider's tightest
 window, remaining %, reset countdown and pace, refreshed on a timer;
 not-set-up and credential-expired providers shown plainly, folded into
-one line. quota-axi itself is untouched: the pane only reads it, and
+one line. model-runway itself is untouched: the pane only reads it, and
 `quota-herdr <args>` still passes any argument through.
 
 ![Quota](docs/screenshot.png)
@@ -15,7 +15,7 @@ A pane (or tab) named `Quota`, opened beside the terminal that started
 it — or a 34 px bar when the same mod is docked short in a layout.
 
 - **Header**, 40 px, `chrome` background. "Quota" in 13 px semibold, then
-  "quota-axi · 4m ago" in 11.5 px `muted` (the reading's age, recounted
+  "model-runway · 4m ago" in 11.5 px `muted` (the reading's age, recounted
   every minute). On the right a **Refresh** button (26 px, `surface`
   background, `border` outline) that forces a fresh read; while a read
   is in flight it dims and reads "Reading…".
@@ -40,9 +40,9 @@ it — or a 34 px bar when the same mod is docked short in a layout.
   `name 32%` in each provider's tone color, six worst first, then
   `+N`, `· N off` and the reading's age in `dim`. The row's tooltip is
   "Open the quota pane"; clicking opens the full pane as a tab.
-- **quota-axi missing or failed**: before any good reading, a centered
-  message in `blocked` (`quota-axi is not installed (or not on PATH).
-  Install quota-axi, then reopen this pane.`), or the program's last
+- **model-runway missing or failed**: before any good reading, a centered
+  message in `blocked` (`model-runway is not installed (or not on PATH).
+  Install model-runway, then reopen this pane.`), or the program's last
   stderr line. After one, the last good reading stays with a
   `last read failed: …` line in `blocked` above it (bar mode: the age
   reads `… · read failed` in `blocked`).
@@ -52,19 +52,19 @@ it — or a 34 px bar when the same mod is docked short in a layout.
 - `quota-herdr` with no arguments opens the pane: split right of the
   agent's terminal (`HC_TERMINAL_ID`) in `herdr-app ls`, else a tab
   named Quota. `QUOTA_HERDR_PLACE` picks `right` (default), `down` or
-  `tab`. With no herdr window it prints the plain quota-axi table and
-  says so on stderr; without quota-axi it exits nonzero.
-- `quota-herdr <args>` runs `quota-axi` with the arguments unchanged —
+  `tab`. With no herdr window it prints the plain model-runway table and
+  says so on stderr; without model-runway it exits nonzero.
+- `quota-herdr <args>` runs `model-runway` with the arguments unchanged —
   `--json`, `--provider claude`, the TUI, everything.
-- The pane polls `quota-axi --json --no-credential-refresh --max-age 4m`
+- The pane polls `model-runway --json --no-credential-refresh --max-age 4m`
   every 5 minutes; **Refresh** omits `--max-age` for one forced read.
   Countdown lines and the age label recount every minute without
   re-reading. `--no-credential-refresh` is on every read: the pane never
   mints, renews or delegates credentials.
 - Rows sort by the tightest known `effectivePercentRemaining` ascending
-  (providers without a number keep quota-axi's order, by name). A tie
+  (providers without a number keep model-runway's order, by name). A tie
   prefers the `all_models` scope. `limitingWindowIds` resolve to their
-  windows for labels and the earliest reset; an id quota-axi no longer
+  windows for labels and the earliest reset; an id model-runway no longer
   lists still shows (as its own id), never silently dropped.
 
 ## Built from
@@ -74,10 +74,10 @@ it — or a 34 px bar when the same mod is docked short in a layout.
   - `main.js`: the `View`. `init` starts the first read and two
     `cx.timer`s (5 min fetch, 1 min recount); `render` picks bar or full
     layout from `on_size_change`'s height. `exec` from `herdr` runs
-    quota-axi — resolved by trying `PATH` first, then
-    `~/.local/share/mise/shims/quota-axi`, `~/.local/bin/quota-axi` and
+    model-runway — resolved by trying `PATH` first, then
+    `~/.local/share/mise/shims/model-runway`, `~/.local/bin/model-runway` and
     the Homebrew prefixes, because the app's own environment often lacks
-    version managers (a started quota-axi that exits nonzero is a real
+    version managers (a started model-runway that exits nonzero is a real
     error, not a reason to try the next path; only a failure to start
     moves on). JSON parse and error text land in one `state` machine
     (`loading` / `ready` / `error`); an error keeps the last good
@@ -91,16 +91,16 @@ it — or a 34 px bar when the same mod is docked short in a layout.
   `cx.spawn`, `on_size_change`, `overflow_y_scrollbar`.
 - **Launcher** `bin/quota-herdr` (POSIX sh, needs `jq`):
   `herdr-app status`, `herdr-app ls`, `herdr-app do pane.split|tab.new
-  --mod quota`. Argument pass-through `exec quota-axi "$@"`.
+  --mod quota`. Argument pass-through `exec model-runway "$@"`.
 - **Skill** `skill/quota-herdr/SKILL.md`: tells agents when to run
-  `quota-herdr` and that any quota-axi arguments pass through.
+  `quota-herdr` and that any model-runway arguments pass through.
 - **install.sh**: three symlinks (mod, launcher, skill) + `herdr-app
   check`. `tests/launcher.test.sh` drives the launcher against stub
   binaries; `tests/fixtures/quota-fixture.json` is a trimmed real
   `--json` report and `tests/fixtures/quota-demo.json` the made-up
   demo data behind `docs/screenshot.png`. To regenerate it, start
   herdr-app with `PATH="$PWD/tests/preview:$PATH"` so the mod's first
-  candidate is `tests/preview/quota-axi`, a shim that prints the demo
+  candidate is `tests/preview/model-runway`, a shim that prints the demo
   fixture; open the pane and capture it cropped to the pane only.
   `preview.png` is the 2000×1000 mod card, rendered from the
   self-contained `docs/attract/quota-attract.html` with headless Chrome
@@ -108,7 +108,7 @@ it — or a 34 px bar when the same mod is docked short in a layout.
 
 ## Watch out
 
-- The mod runs one program (`quota-axi`) on a timer and reads nothing
+- The mod runs one program (`model-runway`) on a timer and reads nothing
   else; it never refreshes credentials, and `--max-age` keeps the poll
   cheap. A read that fails leaves the last good reading on screen with
   its age climbing.
@@ -117,13 +117,13 @@ it — or a 34 px bar when the same mod is docked short in a layout.
   pane's copy also only starts once its tab is actually shown; a tab
   created in a background space runs nothing until selected.
 - The app's `exec` PATH can miss version managers (mise): plain
-  `exec("quota-axi")` fails even where a terminal finds it. The
+  `exec("model-runway")` fails even where a terminal finds it. The
   candidate list covers the common installs; an exotic one needs its
   path added (or a symlink into `~/.local/bin`).
 - `w("77%")` needs the parent laid out first; before the first
   `on_size_change` the pane assumes full mode and bars simply haven't
   sized yet.
-- quota-axi's JSON is schemaVersion 5. The model tolerates unknown
+- model-runway's JSON is schemaVersion 5. The model tolerates unknown
   statuses (they read as unavailable) and missing fields, but a future
   major schema change would need a model update and new fixtures.
 - `exec` has a 30 s limit; a very slow first read across every provider
@@ -143,4 +143,4 @@ it — or a 34 px bar when the same mod is docked short in a layout.
   error and its remedy; signed-out providers stay folded until `show`.
 - `HOME=$tmp HERDR_APP_HOME=$tmp/... ./install.sh` links exactly three
   paths and checks the mod; `quota-herdr` with herdr closed prints the
-  quota-axi table with a note on stderr.
+  model-runway table with a note on stderr.

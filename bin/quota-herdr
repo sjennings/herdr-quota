@@ -1,25 +1,25 @@
 #!/bin/sh
-# Open the quota-axi report as a herdr-app pane instead of a browser tab.
+# Open the model-runway report as a herdr-app pane instead of a terminal dump.
 #
 #   quota-herdr              open (or split) the Quota pane. QUOTA_HERDR_PLACE
 #                            picks where: right (default), down, or tab.
-#   quota-herdr <args>       run quota-axi with these args unchanged
+#   quota-herdr <args>       run model-runway with these args unchanged
 #                            (--json, --provider claude, ...).
 #
-# With no herdr window, no-arg runs print the plain quota-axi table.
+# With no herdr window, no-arg runs print the plain model-runway table.
 set -eu
 
 case "${1:-}" in
   "") ;;
-  *) exec quota-axi "$@" ;;
+  *) exec model-runway "$@" ;;
 esac
 
 fallback() {
-  echo "quota-herdr: $1; printing the quota-axi table instead" >&2
-  exec quota-axi
+  echo "quota-herdr: $1; printing the model-runway table instead" >&2
+  exec model-runway
 }
 
-command -v quota-axi >/dev/null 2>&1 || { echo "quota-herdr: quota-axi not found on PATH" >&2; exit 1; }
+command -v model-runway >/dev/null 2>&1 || { echo "quota-herdr: model-runway not found on PATH" >&2; exit 1; }
 command -v herdr-app >/dev/null 2>&1 || fallback "herdr-app not found"
 command -v jq >/dev/null 2>&1 || fallback "jq not found"
 herdr-app status >/dev/null 2>&1 || fallback "no herdr window"

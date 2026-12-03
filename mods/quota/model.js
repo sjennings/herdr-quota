@@ -1,4 +1,4 @@
-// Pure view-model over `quota-axi --json` output (schemaVersion 5).
+// Pure view-model over `model-runway --json` output (schemaVersion 5).
 // No herdr or gpui imports, so tests run anywhere. Renderers turn the
 // `tone` fields into theme colors; nothing here draws.
 
@@ -99,7 +99,7 @@ export function remainingTone(percent) {
   return "low";
 }
 
-/** Pace wording: quota-axi reports on_pace / behind / unknown; unknown
+/** Pace wording: model-runway reports on_pace / behind / unknown; unknown
  *  values pass through untouched so new statuses still read. */
 export function paceText(status) {
   if (typeof status !== "string" || status === "") return null;

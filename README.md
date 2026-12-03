@@ -7,36 +7,35 @@ terminal dump.
 
 ![Quota in a herdr pane](docs/screenshot.png)
 
-quota-axi runs as usual — same CLI, same readings, same output for the
-agent. Only the surface changes: the report opens as a native pane beside
-the agent's terminal and refreshes itself. Each provider shows its
-tightest window, remaining %, reset time and pace; providers that are not
-set up or whose credentials expired are shown plainly, folded into one
-line until you expand them.
+`model-runway` keeps its normal CLI, readings, and output for agents.
+Only the surface changes: the report opens as a native pane beside the
+agent's terminal and refreshes on a timer. Each provider shows its
+tightest window, remaining %, reset time, and pace. Providers that are
+not set up or have expired credentials are shown plainly, folded into
+one line until you expand them.
 
-## What is quota-axi?
+## What is model-runway?
 
-[quota-axi](https://github.com/kunchenguid/quota-axi) ([npm](https://www.npmjs.com/package/quota-axi))
-is a command-line tool that reports how much quota you have left with local
-AI coding agents — Claude, Codex, Cursor, GitHub Copilot, Grok, Kimi, Z.AI,
-Alibaba, Antigravity, DeepSeek, OpenRouter and others. It reads your local
-auth sources and asks each vendor's own endpoints for the remaining quota
-windows, when they reset, and the pace you're burning through them. It never
-routes requests or logs you in, and it mints no credentials of its own. By
-default, though, it may ask a vendor's own CLI to refresh an expired
-session; `--no-credential-refresh` turns that off. This plugin puts that
-report in a herdr-app pane instead of a terminal dump.
+[model-runway](https://github.com/sjennings/model-runway) reports how
+much quota you have left across local AI coding agents: Claude, Codex,
+Antigravity, Z.AI, Kimi, OpenCode Go, DeepSeek, Grok, MiniMax, MiMo,
+OpenRouter, plus any custom providers you add as JSON manifests. It
+reads your local auth sources and queries each vendor's endpoints for
+remaining windows, reset times, and burn pace. It never routes requests,
+logs you in, or mints credentials. By default it may ask a vendor's CLI
+to refresh an expired session, which `--no-credential-refresh` disables.
 
 ## Install
 
-Needs herdr-app, quota-axi on `PATH` (`quota-axi --help` works) and `jq`.
+Needs `herdr-app`, `model-runway` on `PATH` (`model-runway --help`
+works), and `jq`.
 
 ```sh
 git clone https://github.com/sjennings/herdr-quota
 cd herdr-quota && ./install.sh
 ```
 
-This links three things to this checkout:
+This links three paths to this checkout:
 
 - `mods/quota/` as the herdr mod `quota` (`~/.config/herdr-app/mods/quota`)
 - `bin/quota-herdr` into `~/.local/bin`
@@ -44,51 +43,50 @@ This links three things to this checkout:
 
 ## Use
 
-Ask the agent for quota status "in herdr", or run it yourself:
+Ask an agent for quota status "in herdr", or run it directly:
 
 ```sh
 quota-herdr                 # opens (or splits) the Quota pane
-quota-herdr --json          # any quota-axi arguments pass straight through
+quota-herdr --json          # any model-runway arguments pass straight through
 quota-herdr --provider claude
 ```
 
 With no herdr window, no-argument `quota-herdr` prints the plain
-quota-axi table and says so on stderr. Set `QUOTA_HERDR_PLACE` to `down`
-or `tab` to open the pane there instead of on the right.
+`model-runway` table and says so on stderr. Set `QUOTA_HERDR_PLACE` to
+`down` or `tab` to open the pane there instead of on the right.
 
-The pane also works as a compact status bar: the same mod renders a
-one-line bar of the tightest providers when its block is docked short
-(56 px or less). To keep one in your layout, clone the layout you use and
-add a block such as
+The same mod doubles as a status bar: when docked short (56 px or less),
+it renders one row of the tightest providers. To keep one in your
+layout, clone your active layout and add a block like
 `{ "id": "quota", "type": "block", "size": { "px": 34 }, "content": { "mod": "quota" } }`,
-or open it as a pane and drag it where you want. Clicking the bar opens
-the full pane in a tab.
+or open it as a pane and drag it into place. Clicking the bar opens the
+full pane in a tab.
 
 ## What you see
 
 | State | In the pane |
 | --- | --- |
-| Live provider | name, plan, tightest scope and its limiting window(s), remaining % with a colored bar (green ≥ 60, yellow ≥ 30, red below), "resets in …", pace, spend priority |
+| Live provider | name, plan, tightest scope and limiting window(s), remaining % with a colored bar (green ≥ 60, yellow ≥ 30, red below), "resets in …", pace, spend priority |
 | Stale / credential expired | the same, plus a `stale` badge and the error with its remedy (`run kimi to refresh`) |
 | Credits-only provider (e.g. DeepSeek) | `usd · 29.36 remaining` |
-| Not set up / signed out | one folded line — "13 not set up: cursor · copilot · …" — with `show` to list each reason |
+| Not set up / signed out | one folded line (`6 not set up: deepseek · openrouter · …`) with `show` to list each reason |
 
-The header shows how old the reading is; **Refresh** forces a fresh
-quota-axi read.
+The header shows how old the reading is. **Refresh** forces a fresh
+`model-runway` read.
 
 ## How it behaves
 
-- The pane polls `quota-axi --json` every 5 minutes and recounts reset
-  countdowns every minute. Polls pass `--max-age 4m` so quota-axi can
-  reuse its last reading instead of re-asking every vendor.
-- Every read runs with `--no-credential-refresh`: the pane only ever
-  reads quota state. It never mints, renews or delegates credentials —
-  expired providers are reported as expired, plainly.
-- The pane finds quota-axi on `PATH` or, when the app's environment
-  lacks version managers, at the usual install paths (mise shims,
-  `~/.local/bin`, Homebrew).
-- With `--provider` lanes, accounts, pace and priority, quota-axi itself
-  stays the source of truth: `quota-herdr <args>` gives you its full
+- Polls `model-runway --json` every 5 minutes and recounts reset
+  countdowns every minute. Polls pass `--max-age 4m` so `model-runway`
+  can reuse its last reading instead of re-querying every vendor.
+- Passes `--no-credential-refresh` on every read: the pane only reads
+  quota state and never mints, renews, or delegates credentials. Expired
+  providers show as expired.
+- Resolves `model-runway` from `PATH`, falling back to common install
+  paths (mise shims, `~/.local/bin`, Homebrew) when the app's
+  environment lacks version managers.
+- Leaves `model-runway` as the source of truth for `--provider` lanes,
+  accounts, pace, and priority: `quota-herdr <args>` returns its full
   output unchanged.
 
 ## Develop
@@ -99,7 +97,7 @@ sh tests/launcher.test.sh     # launcher: pane/tab/fallback decisions
 herdr-app check mods/quota    # after every mod change
 ```
 
-To try install.sh without touching your real setup:
+To try `install.sh` without touching your real setup:
 
 ```sh
 tmp=$(mktemp -d)
@@ -108,7 +106,7 @@ HOME="$tmp" HERDR_APP_HOME="$tmp/.config/herdr-app" ./install.sh
 
 ## Uninstall
 
-Remove the three links (none of your data is kept elsewhere):
+Remove the three links (no data is stored elsewhere):
 
 ```sh
 rm -f ~/.config/herdr-app/mods/quota ~/.local/bin/quota-herdr ~/.claude/skills/quota-herdr

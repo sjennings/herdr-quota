@@ -1,5 +1,5 @@
 #!/bin/sh
-# Launcher tests: run bin/quota-herdr against stub quota-axi / herdr-app
+# Launcher tests: run bin/quota-herdr against stub model-runway / herdr-app
 # binaries on PATH and assert the commands it issues. POSIX sh, no bun.
 #   sh tests/launcher.test.sh
 #
@@ -16,9 +16,9 @@ mkdir -p "$work/bin"
 # Real jq (the launcher needs it); everything else is a stub.
 ln -s "$(command -v jq)" "$work/bin/jq"
 
-cat > "$work/bin/quota-axi" <<'EOF'
+cat > "$work/bin/model-runway" <<'EOF'
 #!/bin/sh
-echo "quota-axi args: $*" >> "$QUOTA_TEST_LOG"
+echo "model-runway args: $*" >> "$QUOTA_TEST_LOG"
 echo "quota table"
 EOF
 cat > "$work/bin/herdr-app" <<'EOF'
@@ -31,7 +31,7 @@ case "$1 $2" in
 esac
 exit 0
 EOF
-chmod +x "$work/bin/quota-axi" "$work/bin/herdr-app"
+chmod +x "$work/bin/model-runway" "$work/bin/herdr-app"
 
 cat > "$work/ls.json" <<'EOF'
 { "spaces": [ { "id": "s1", "machine": null, "tabs": [ { "terminals": [
@@ -67,14 +67,14 @@ absent() {
   fi
 }
 
-# 1. Any argument passes straight through to quota-axi; herdr untouched.
+# 1. Any argument passes straight through to model-runway; herdr untouched.
 : > "$work/log"; run --json >/dev/null 2>&1
-check "args pass through to quota-axi" "quota-axi args: --json"
+check "args pass through to model-runway" "model-runway args: --json"
 absent "passthrough never calls herdr-app" "herdr-app"
 
 # 2. No herdr window: print the table instead.
 : > "$work/log"; TERM_ID=""; WINDOW=no; run >/dev/null 2>&1
-check "no window falls back to table" "quota-axi args: "
+check "no window falls back to table" "model-runway args: "
 absent "no window issues no pane commands" "herdr-app do"
 WINDOW=yes
 
@@ -100,14 +100,14 @@ check "no terminal id opens a tab" "herdr-app do tab.new --name Quota --mod quot
 check "unknown terminal id opens a tab" "herdr-app do tab.new --name Quota --mod quota"
 TERM_ID=""
 
-# 8. quota-axi missing entirely: fail loudly rather than pretend. The PATH
-# holds only the stubs and system binaries, so a real quota-axi on the
+# 8. model-runway missing entirely: fail loudly rather than pretend. The PATH
+# holds only the stubs and system binaries, so a real model-runway on the
 # developer's PATH cannot satisfy the check.
-: > "$work/log"; rm "$work/bin/quota-axi"
+: > "$work/log"; rm "$work/bin/model-runway"
 if QUOTA_TEST_LOG="$work/log" PATH="$work/bin:/usr/bin:/bin" sh "$here/bin/quota-herdr" >/dev/null 2>&1; then
-  echo "(fail) missing quota-axi exits 0" && fails=$((fails + 1))
+  echo "(fail) missing model-runway exits 0" && fails=$((fails + 1))
 else
-  echo "(pass) missing quota-axi exits nonzero"
+  echo "(pass) missing model-runway exits nonzero"
 fi
 
 if [ "$fails" -gt 0 ]; then

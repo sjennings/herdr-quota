@@ -1,5 +1,5 @@
 #!/bin/sh
-# Preview-only quota-axi: prints the made-up demo report, whatever the
+# Preview-only model-runway: prints the made-up demo report, whatever the
 # arguments. Put tests/preview first on herdr-app's PATH to render
 # docs/screenshot.png without real usage data.
 exec cat "$(cd "$(dirname "$0")/.." && pwd)/fixtures/quota-demo.json"
