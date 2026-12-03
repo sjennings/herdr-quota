@@ -41,6 +41,11 @@ This links three paths to this checkout:
 - `bin/quota-herdr` into `~/.local/bin`
 - `skill/quota-herdr` into `~/.claude/skills`, so agents know the command
 
+Pass `--with-agent-usage` to also copy the `agent-usage` sidebar bridge
+into `~/.config/herdr-app/mods/agent-usage/`. See
+[Using with agent-usage](docs/AGENT_USAGE.md) for the `glance.js` and
+`collect.mjs` hooks.
+
 ## Use
 
 Ask an agent for quota status "in herdr", or run it directly:
@@ -88,6 +93,14 @@ The header shows how old the reading is. **Refresh** forces a fresh
 - Leaves `model-runway` as the source of truth for `--provider` lanes,
   accounts, pace, and priority: `quota-herdr <args>` returns its full
   output unchanged.
+
+## Using with agent-usage
+
+If you use Herdr's `agent-usage` mod, `integrations/agent-usage/quota.js`
+feeds `model-runway` readings into its sidebar widget (Fable, OpenCode Go,
+Kimi, Z.AI, and Gemini/Antigravity) and writes a fallback Claude cache
+when Claude's statusline cache is absent. Run `./install.sh --with-agent-usage`
+and follow [docs/AGENT_USAGE.md](docs/AGENT_USAGE.md) to wire the hooks.
 
 ## Develop
 
